@@ -26,7 +26,7 @@ jobs:
         run: |
           mkdir -p project
           unzip -q sasta-bazaar.zip -d project
-
+cp google-services.json project/app/google-services.json
       - name: Find Gradle wrapper
         run: |
           GRADLEW=$(find "$GITHUB_WORKSPACE/project" -type f -name gradlew -print -quit)
