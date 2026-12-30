@@ -1,11 +1,10 @@
-
 name: Android CI
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
   workflow_dispatch:
 
 jobs:
@@ -25,8 +24,18 @@ jobs:
       - name: Extract project ZIP
         run: |
           mkdir -p project
+          if [ ! -f sasta-bazaar.zip ]; then
+            echo "Project ZIP not found"
+            exit 1
+          fi
           unzip -q sasta-bazaar.zip -d project
-cp google-services.json project/app/google-services.json
+          if [ ! -f google-services.json ]; then
+            echo "Firebase configuration file not found"
+            exit 1
+          fi
+          mkdir -p project/app
+          cp google-services.json project/app/google-services.json
+
       - name: Find Gradle wrapper
         run: |
           GRADLEW=$(find "$GITHUB_WORKSPACE/project" -type f -name gradlew -print -quit)
@@ -47,7 +56,7 @@ cp google-services.json project/app/google-services.json
             -keysize 2048 \
             -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
-          
+
       - name: Build APK
         run: |
           cd "$(dirname "$GRADLEW")"
